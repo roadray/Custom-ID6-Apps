@@ -218,11 +218,9 @@ func (a *app) findCar() (string, error) {
 
 // ---- Connect (plain SSH reachability check, no inspection) ----
 
-type connectResult struct {
-	Ok          bool
-	Result      string
-	Fingerprint string
-}
+// Connect returns the same inspection payload used by compatibility checks so
+// the UI can immediately fill the detected firmware and active display geometry.
+type connectResult = inspection
 
 func (a *app) connect(in actionInput) (string, error) {
 	logActionStart("connect", in)
@@ -236,8 +234,12 @@ func (a *app) connect(in actionInput) (string, error) {
 			a.emit("connect", connectResult{Ok: false, Result: trust.Result, Fingerprint: trust.Fingerprint})
 			return
 		}
-		target.client.Close()
-		a.emit("connect", connectResult{Ok: true, Result: "Connected. SSH is reachable and the host key is trusted."})
+		defer target.client.Close()
+		result := inspect(target, vin, checkGateway)
+		if result.Result == "" {
+			result.Result = "Connected. SSH is reachable; iDrive version and display were read from the head unit."
+		}
+		a.emit("connect", connectResult(result))
 	})
 	if !started {
 		return "err_car_busy", nil
