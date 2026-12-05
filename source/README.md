@@ -72,3 +72,8 @@ rules before using them on the road. You use this software at your own risk.
 ## Building
 
 Build and packaging steps are in [docs/BUILD.md](docs/BUILD.md). Licence: [MIT](LICENSE).
+
+
+### Root SSH password handling
+
+When **Remember connection** is enabled, the installer restores the saved Root SSH password into the password-type field on the next launch. The field remains masked by the WebView password control (the actual password is used for SSH; the mask is display-only). The saved password is protected with Windows DPAPI for the current Windows user and is not stored in plaintext or embedded in the GitHub source. Uncheck **Remember connection** to clear the saved connection credentials. If no password has been saved, enter it once and keep **Remember connection** enabled when running an installer action.
