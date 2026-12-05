@@ -117,6 +117,19 @@ Static similarity does not establish runtime compatibility. Do authorized captur
 
 ## Windows release
 
+
+### Windows desktop-only build (no QNX SDK)
+
+The Windows desktop installer shell and its SSH connection/UI code can be compiled without installing QNX SDP. The separate SSH-OPEN utility is only responsible for enabling SSH access on the head unit; it does not provide or require the desktop compiler toolchain.
+
+From the `source/` folder, run:
+
+```bat
+build-release.bat --desktop-only
+```
+
+This mode builds `dist/ID6 App Installer.exe` and deliberately skips the ARM payload validation. It is intended for checking the Windows UI and connection workflow only. It is **not** a complete BMW app deployment release: native QNX/ARM plugin binaries and their resources must already be built and staged before using the normal full-release command (`build-release.bat`). Building or changing those native BMW applications still requires the matching QNX 6.5 ARM toolchain and authorized BMW framework libraries. The desktop-only mode does not fabricate or substitute those files.
+
 With the ARM outputs staged and checked, run:
 
 ```sh
