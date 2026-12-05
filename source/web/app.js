@@ -244,14 +244,15 @@ function applyInspection(result) {
   // remembered/manual values in the form.
   if (result.Version) el("field-version").value = result.Version;
   if (result.Display) {
-    const match = String(result.Display).match(/(\d{3,4}x\d{3,4})/i);
+    const match = String(result.Display).match(/(\d{3,4})\s*[x×]\s*(\d{3,4})/i);
     if (match) {
-      const radio = document.querySelector('input[name="res"][value="' + match[1] + '"]');
+      const resolution = match[1] + "x" + match[2];
+      const radio = document.querySelector('input[name="res"][value="' + resolution + '"]');
       if (radio) {
         radio.checked = true;
         el("custom-size").hidden = true;
       } else {
-        const dims = match[1].split("x").map(Number);
+        const dims = [Number(match[1]), Number(match[2])];
         const custom = document.querySelector('input[name="res"][value="custom"]');
         if (custom && dims.length === 2) {
           custom.checked = true;
