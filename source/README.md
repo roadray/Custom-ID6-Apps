@@ -25,6 +25,18 @@ Tested on `NBTevo_V20153I` with one iPhone; wireless CarPlay is needed. If CarPl
 time you open it after mirroring, press **MENU**, then open **CarPlay** again. On `NBTevo_V20153I` the app does
 this for you (four other iDrive builds are recognised but not yet car-tested).
 
+## Language
+
+After SSH inspection, the installer checks the head unit's read-only QNX locale/environment settings. If the unit
+reports a supported locale, the Windows installer UI switches to that language and saves it as the preferred UI
+language. If the head unit does not expose a locale, the installer keeps its saved language (or the Windows/browser
+language on first launch). This probe does not change the vehicle's iDrive language.
+
+This locale signal is not guaranteed to match the language selected in the iDrive menus: some BMW firmware builds
+do not expose that user setting through QNX locale files. The nine native in-car apps are separately built payloads;
+this installer-side change does not translate hard-coded text inside those binaries. Their full localization
+requires app-specific source/resource support and testing on the target head unit.
+
 ## Connect and install
 
 1. Park, switch on the ignition and let iDrive start. Connect the computer to the OBD port with a wired ENET
