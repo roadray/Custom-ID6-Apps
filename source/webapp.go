@@ -231,7 +231,7 @@ func (a *app) connect(in actionInput) (string, error) {
 	started := a.withCar(func() {
 		target, trust, ok := connectToCar(vin)
 		if !ok {
-			a.emit("connect", connectResult{Ok: false, Result: trust.Result, Fingerprint: trust.Fingerprint})
+			a.emit("connect", connectResult{Result: trust.Result, Fingerprint: trust.Fingerprint})
 			return
 		}
 		defer target.client.Close()
