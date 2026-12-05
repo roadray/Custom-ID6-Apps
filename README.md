@@ -1,5 +1,17 @@
 # Custom ID6 Apps
 
+> **한국어 안내**
+>
+> BMW NBT Evo ID6용 네이티브 앱과 Windows용 설치 프로그램입니다. 설치 프로그램은 ENET 케이블을 통해 차량의 헤드유닛에 앱을 설치합니다.
+>
+> **한국어 UI 지원:** 프로그램 상단의 **View(보기) → Language(언어) → 한국어**를 선택하면 메뉴, 연결/설치 화면, 진단 항목 및 상태 메시지가 한국어로 표시됩니다. Windows 또는 WebView2의 언어가 한국어인 경우 첫 실행 시 한국어를 자동 선택합니다. 언어 설정은 프로그램에서 저장됩니다.
+>
+> **설치 전 확인:** 차량을 안전하게 주차하고 iDrive를 켠 상태에서 진행하세요. 펌웨어에 맞는 별도 도구로 임시 SSH를 먼저 활성화해야 합니다. 이 설치 프로그램은 SSH 활성화 도구가 아닙니다. SSH 호스트 키 지문을 반드시 확인한 뒤 신뢰하세요.
+>
+> 자세한 설치 방법과 지원 펌웨어는 아래 영문 안내 및 `source/README.md`를 참고하세요.
+>
+> ---
+
 Native apps for the BMW **NBT Evo ID6** head unit, plus a Windows installer that puts them on the car over a
 wired ENET cable. The apps appear in iDrive under **My Vehicle** and run full-screen on the iDrive display.
 
