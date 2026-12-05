@@ -326,6 +326,13 @@ function pickCar(i) {
   state.local = item.Local;
   el("field-gateway").value = item.Gateway;
   if (item.Head) el("field-head").value = item.Head;
+  // A newly selected vehicle must supply its own firmware/display values;
+  // do not carry a stale manual choice from a previous car or saved session.
+  el("field-version").value = "";
+  document.querySelectorAll('input[name="res"]').forEach((radio) => (radio.checked = false));
+  el("custom-size").hidden = true;
+  el("field-width").value = "";
+  el("field-height").value = "";
   resetConnectionState();
   if (item.Head) setStatus(t("statusFoundBoth"));
   else if (el("field-head").value.trim()) setStatus(t("statusFoundGatewayHaveHead"));
