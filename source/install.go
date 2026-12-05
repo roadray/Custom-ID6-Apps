@@ -717,7 +717,7 @@ func firmwareName(text string) string {
 
 // languageFromLocale maps an explicitly reported QNX locale to a bundled UI language.
 // BMW firmware/region identifiers are deliberately not used as a language proxy.
-var localeAssignment = regexp.MustCompile(`(?i)(?:LANG|LANGUAGE|LC_[A-Z_]+|language)\\s*=\\s*"?([a-z]{2,3})(?:[_-][a-z]{2,4})?`)
+var localeAssignment = regexp.MustCompile(`(?i)(?:LANG|LANGUAGE|LC_[A-Z_]+|language)\s*=\s*"?([a-z]{2,3})(?:[_-][a-z]{2,4})?`)
 
 func languageFromLocale(output string) string {
 	matches := localeAssignment.FindAllStringSubmatch(output, -1)
