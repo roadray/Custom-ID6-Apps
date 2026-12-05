@@ -17,6 +17,7 @@ const LANGUAGES = [
   { code: "tr", name: "Türkçe" },
   { code: "zh-Hans", name: "简体中文" },
   { code: "ja", name: "日本語" },
+  { code: "ko", name: "한국어" },
 ];
 
 // Error/result codes the Go side returns directly (not through an SSH
@@ -60,6 +61,8 @@ async function loadLanguage(code) {
 }
 
 async function applyLanguage(code) {
+  // Browsers report locale tags such as ko-KR or en-US; map them to the bundled language code.
+  code = String(code || "").toLowerCase().split("-")[0] === "zh" ? "zh-Hans" : String(code || "").toLowerCase().split("-")[0];
   if (!LANGUAGES.some((l) => l.code === code)) code = "en";
   state.lang = code;
   document.documentElement.lang = code;
