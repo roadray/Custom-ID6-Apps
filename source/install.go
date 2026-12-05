@@ -696,6 +696,9 @@ type vehicleInput struct {
 
 type inspection struct {
 	Version, Result, Fingerprint, Display, Touch string
+	// Language is populated only when the head unit exposes an explicit OS locale.
+	// It is not guessed from firmware/region because those do not prove the driver's selected iDrive language.
+	Language                                     string
 	Ready, CanRecover                            bool
 	// OfferRestart: a successful install or uninstall; the page offers "Restart iDrive now" (restart_idrive.go).
 	OfferRestart bool
@@ -711,6 +714,38 @@ func firmwareName(text string) string {
 	}
 	return ""
 }
+
+// languageFromLocale maps an explicitly reported QNX locale to a bundled UI language.
+// BMW firmware/region identifiers are deliberately not used as a language proxy.
+var localeAssignment = regexp.MustCompile(`(?i)(?:LANG|LANGUAGE|LC_[A-Z_]+|language)\\s*=\\s*"?([a-z]{2,3})(?:[_-][a-z]{2,4})?`)
+
+func languageFromLocale(output string) string {
+	matches := localeAssignment.FindAllStringSubmatch(output, -1)
+	for _, match := range matches {
+		if len(match) < 2 {
+			continue
+		}
+		code := strings.ToLower(match[1])
+		switch code {
+		case "en", "ru", "es", "fr", "de", "it", "pt", "nl", "pl", "tr", "ja", "ko":
+			return code
+		case "zh":
+			return "zh-Hans"
+		}
+	}
+	return ""
+}
+
+// vehicleLocaleScript reads only locale/environment files. It does not change vehicle settings.
+const vehicleLocaleScript = `echo "LANG=$LANG"
+echo "LANGUAGE=$LANGUAGE"
+echo "LC_ALL=$LC_ALL"
+echo "LC_MESSAGES=$LC_MESSAGES"
+locale 2>/dev/null
+for f in /etc/locale.conf /etc/default/locale /etc/environment /opt/sys/etc/locale.conf /opt/sys/etc/language.conf; do
+    if test -r "$f"; then echo "-- $f --"; cat "$f"; fi
+done
+`
 
 // sshConnect retries the dial+handshake once more on a transient network
 // failure - the reported real-world symptom ("ssh: handshake failed: ...
@@ -880,6 +915,12 @@ type remoteRunner interface {
 
 func inspect(r remoteRunner, in vehicleInput, gatewayCheck func(string, string) (string, error)) inspection {
 	result := inspection{Fingerprint: in.Fingerprint}
+	// Probe the head unit's explicitly configured locale over the same read-only SSH session.
+	// Many BMW images do not expose a user-selected iDrive language as a QNX locale; in that case
+	// Language remains empty and the UI keeps its saved/Windows-language fallback.
+	if locale, err := r.run(vehicleLocaleScript, nil, 4096); err == nil {
+		result.Language = languageFromLocale(string(locale))
+	}
 	versionFile, _ := r.run("cat /opt/sys/etc/nbt_version.txt", nil, 1024)
 	detected := firmwareName(string(versionFile))
 	entered := firmwareName(in.Version)
