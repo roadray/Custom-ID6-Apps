@@ -20,8 +20,9 @@ if not exist "tools\build_release.py" (
     pause
     exit /b 1
 )
-set "DESKTOP_ONLY=0"
-if /i "%~1"=="--desktop-only" set "DESKTOP_ONLY=1"
+REM Default to desktop-only so users do not need QNX SDK for the Windows EXE.
+set "DESKTOP_ONLY=1"
+if /i "%~1"=="--full-release" set "DESKTOP_ONLY=0"
 
 if not exist "tools\stage_payload.py" (
     echo [ERROR] tools\stage_payload.py not found.
