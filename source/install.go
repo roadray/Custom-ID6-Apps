@@ -883,12 +883,16 @@ func inspect(r remoteRunner, in vehicleInput, gatewayCheck func(string, string) 
 	versionFile, _ := r.run("cat /opt/sys/etc/nbt_version.txt", nil, 1024)
 	detected := firmwareName(string(versionFile))
 	entered := firmwareName(in.Version)
-	// The version is mandatory: the head unit's own version file is not always readable over SSH.
-	if entered == "" || !strings.EqualFold(in.Version, entered) {
-		result.Result = "Enter the full NBTevo code shown on iDrive."
+	// Prefer the firmware identifier read directly from the head unit. Keep
+	// manual entry as a fallback for firmware builds that do not expose the file.
+	if entered == "" {
+		entered = detected
+	}
+	if entered == "" || (!strings.EqualFold(in.Version, entered) && detected == "") {
+		result.Result = "Could not detect the iDrive version automatically. Enter the full NBTevo code shown on iDrive."
 		return result
 	}
-	if detected != "" && entered != "" && entered != detected {
+	if detected != "" && entered != detected {
 		result.Version = detected
 		result.Result = "The entered version differs from the version reported over SSH."
 		return result
@@ -938,11 +942,11 @@ func inspect(r remoteRunner, in vehicleInput, gatewayCheck func(string, string) 
 	if in.DisplayResolution != "" {
 		selected := manualPanel(in.DisplayResolution)
 		if !selected.supported() {
-			result.Result = "Choose a supported manual resolution. Custom layouts require 800–1920 pixels wide, 480–720 high, and an aspect ratio between 5:3 and 3:1."
+			result.Result = "The detected display resolution is unavailable. Choose a supported manual resolution."
 			return result
 		}
 		if result.screen != (panel{}) && result.screen != selected {
-			result.Result = "The chosen resolution differs from the active iDrive resolution (" + result.Display + "). Choose that resolution."
+			result.Result = "The selected resolution differs from the active iDrive resolution (" + result.Display + ")."
 			return result
 		}
 		result.screen = selected
@@ -950,8 +954,8 @@ func inspect(r remoteRunner, in vehicleInput, gatewayCheck func(string, string) 
 		if !selected.automatic() {
 			result.Display += " · Experimental layout"
 		}
-	} else {
-		result.Result = "Choose the iDrive display resolution, then check compatibility again."
+	} else if result.screen == (panel{}) {
+		result.Result = "Could not detect the iDrive display resolution automatically. Select it manually."
 		return result
 	}
 	coding, _ := r.run(`for f in /var/opt/conn/carplay/carplay.ini /fs/sda1/opt/conn/carplay/carplay.ini; do if test -r "$f"; then sed -n '/^#Coded is:/p' "$f"; break; fi; done`, nil, 1024)
