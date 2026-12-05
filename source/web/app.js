@@ -242,6 +242,11 @@ function resetConnectionState() {
 function applyInspection(result) {
   // Values returned by SSH inspection are authoritative and replace any
   // remembered/manual values in the form.
+  if (result.Language) {
+    // The vehicle locale wins after a successful SSH inspection. Persist the detected
+    // language as the new preference; the View > Language menu remains available.
+    void applyLanguage(result.Language).then(() => window.goSetLanguage(state.lang));
+  }
   if (result.Version) el("field-version").value = result.Version;
   if (result.Display) {
     const match = String(result.Display).match(/(\d{3,4})\s*[x×]\s*(\d{3,4})/i);
