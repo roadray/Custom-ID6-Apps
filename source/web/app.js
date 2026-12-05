@@ -240,6 +240,28 @@ function resetConnectionState() {
 // ---------------- result handling (mirrors the old applyResult) ----------------
 
 function applyInspection(result) {
+  // Values returned by SSH inspection are authoritative and replace any
+  // remembered/manual values in the form.
+  if (result.Version) el("field-version").value = result.Version;
+  if (result.Display) {
+    const match = String(result.Display).match(/(\d{3,4}x\d{3,4})/i);
+    if (match) {
+      const radio = document.querySelector('input[name="res"][value="' + match[1] + '"]');
+      if (radio) {
+        radio.checked = true;
+        el("custom-size").hidden = true;
+      } else {
+        const dims = match[1].split("x").map(Number);
+        const custom = document.querySelector('input[name="res"][value="custom"]');
+        if (custom && dims.length === 2) {
+          custom.checked = true;
+          el("field-width").value = dims[0];
+          el("field-height").value = dims[1];
+          el("custom-size").hidden = false;
+        }
+      }
+    }
+  }
   state.ready = !!result.Ready;
   el("panel-recover").hidden = !result.CanRecover;
   el("action-restart-now").hidden = !result.OfferRestart;
@@ -406,19 +428,7 @@ function wireCoreActions() {
 
 function onConnectResult(result) {
   setBusy(false);
-  if (result.Ok) {
-    setStatus(result.Result);
-    return;
-  }
-  const lines = [];
-  if (result.Result) lines.push(result.Result);
-  if (result.Fingerprint && !state.fingerprint) {
-    state.pendingFingerprint = result.Fingerprint;
-    el("field-fingerprint").value = result.Fingerprint;
-    el("panel-fingerprint").hidden = false;
-    lines.push(t("statusCheckFingerprint"));
-  }
-  setStatus(lines.join("\n"));
+  applyInspection(result);
 }
 
 function onDiagnosticsResult(result) {
