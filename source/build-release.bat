@@ -20,6 +20,9 @@ if not exist "tools\build_release.py" (
     pause
     exit /b 1
 )
+set "DESKTOP_ONLY=0"
+if /i "%~1"=="--desktop-only" set "DESKTOP_ONLY=1"
+
 if not exist "tools\stage_payload.py" (
     echo [ERROR] tools\stage_payload.py not found.
     pause
@@ -35,7 +38,27 @@ if errorlevel 1 (
 )
 
 REM Find any usable Python 3.9 or newer. Python 3.12 is not mandatory.
-call :find_python
+call :desktop_only_build
+echo.
+echo [INFO] Building desktop UI/connection EXE without QNX SDK or ARM payload validation...
+for %%I in ("%GO_EXE%") do set "GO_BIN=%%~dpI"
+set "PATH=%GO_BIN%;%PATH%;%ProgramFiles%\Go\bin;%LocalAppData%\Programs\Go\bin"
+"%PYTHON_EXE%" "tools\build_release.py" --desktop-only
+if errorlevel 1 (
+    echo.
+    echo [ERROR] Desktop-only build failed.
+    pause
+    exit /b 1
+)
+echo.
+echo [OK] Desktop-only EXE build completed.
+echo Output: %CD%\dist\ID6 App Installer.exe
+echo NOTE: This build is not a complete BMW app deployment package.
+echo It does not include verified QNX/ARM app payloads.
+pause
+exit /b 0
+
+:find_python
 if not defined PYTHON_EXE (
     echo [INFO] No usable Python was detected. Installing Python 3.12...
     winget install --id Python.Python.3.12 --exact --scope user --silent --accept-package-agreements --accept-source-agreements
@@ -86,6 +109,8 @@ if not defined GO_EXE (
 echo [OK] Go found: "%GO_EXE%"
 "%GO_EXE%" version
 if errorlevel 1 goto :go_error
+
+if "%DESKTOP_ONLY%"=="1" goto :desktop_only_build
 
 echo.
 echo [INFO] Validating already-built QNX/ARM payloads...
