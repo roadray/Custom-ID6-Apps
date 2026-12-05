@@ -38,7 +38,8 @@ if errorlevel 1 (
 )
 
 REM Find any usable Python 3.9 or newer. Python 3.12 is not mandatory.
-call :desktop_only_build
+call :find_python
+:desktop_only_build
 echo.
 echo [INFO] Building desktop UI/connection EXE without QNX SDK or ARM payload validation...
 for %%I in ("%GO_EXE%") do set "GO_BIN=%%~dpI"
