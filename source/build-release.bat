@@ -59,11 +59,20 @@ if errorlevel 1 goto :python_error
 REM Find Go; install it only when no working go.exe is found.
 call :find_go
 if not defined GO_EXE (
-    echo [INFO] Go was not detected. Installing Go...
-    winget install --id Go.Golang --exact --scope machine --silent --accept-package-agreements --accept-source-agreements
+    echo [INFO] Go was not detected. Installing with the official Go installer...
+    if not exist "tools\install_go.ps1" (
+        echo [ERROR] tools\install_go.ps1 not found.
+        pause
+        exit /b 1
+    )
+    powershell.exe -NoProfile -ExecutionPolicy Bypass -File "tools\install_go.ps1"
     if errorlevel 1 (
-        echo [WARN] Machine-wide Go installation failed. Trying per-user installation...
-        winget install --id Go.Golang --exact --scope user --silent --accept-package-agreements --accept-source-agreements
+        echo.
+        echo [ERROR] Automatic Go installation failed.
+        echo         If Windows requests permission, approve it or run this BAT as Administrator.
+        echo         You can also install Go manually from https://go.dev/dl/
+        pause
+        exit /b 1
     )
     call :refresh_path
     call :find_go
@@ -92,7 +101,8 @@ if errorlevel 1 (
 
 echo.
 echo [INFO] Building Windows installer and release ZIP...
-set "PATH=%PATH%;%ProgramFiles%\Go\bin;%LocalAppData%\Programs\Go\bin"
+for %%I in ("%GO_EXE%") do set "GO_BIN=%%~dpI"
+set "PATH=%GO_BIN%;%PATH%;%ProgramFiles%\Go\bin;%LocalAppData%\Programs\Go\bin"
 "%PYTHON_EXE%" "tools\build_release.py"
 if errorlevel 1 (
     echo.
